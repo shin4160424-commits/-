@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>student assistant 広報担当 くじ引きサイト</title>
+  <style>
+    :root {
+      color-scheme: only light;
+    }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background-color: #ffffff;
+      color: #000000;
+      text-align: center;
+      padding: 20px;
+    }
+
+    h1 {
+      color: #000000;
+    }
+
+    textarea {
+      width: 80%;
+      height: 150px;
+      margin: 10px 0;
+      font-size: 16px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      padding: 10px;
+      background-color: #ffffff;
+      color: #000000;
+    }
+
+    button {
+      background: #007BFF;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 8px;
+      cursor: pointer;
+      margin: 5px;
+      font-size: 16px;
+    }
+
+    button:hover {
+      background: #0056b3;
+    }
+
+    #result {
+      font-size: 24px;
+      margin-top: 20px;
+      font-weight: bold;
+      color: #000000;
+    }
+
+    #log {
+      margin-top: 20px;
+      border-top: 1px solid #ccc;
+      padding-top: 10px;
+      font-size: 14px;
+      color: #333333;
+      text-align: left;
+      width: 80%;
+      margin-left: auto;
+      margin-right: auto;
+      background-color: #f9f9f9;
+      border-radius: 8px;
+      padding: 10px;
+    }
+
+    label {
+      color: #000;
+      margin: 0 10px;
+    }
+
+    input[type="number"], select, input[type="date"] {
+      accent-color: #007BFF;
+      font-size: 16px;
+      padding: 4px;
+    }
+  </style>
+</head>
+<body>
+  <h1>student assistant 広報担当　シフトくじ引き</h1>
+
+  <p>1行につき1人の名前を入力してください</p>
+  <textarea id="names" placeholder="例：&#10;田中&#10;佐藤&#10;鈴木&#10;..."></textarea><br>
+
+  <div>
+    <label>シフト人数：<input type="number" id="count" value="1" min="1" style="width:60px"></label>
+  </div>
+
+  <div>
+    <label>日付：<input type="date" id="shiftDate"></label>
+    <label>コマ：
+      <select id="period">
+        <option value="1限">1限</option>
+        <option value="2限">2限</option>
+        <option value="3限">3限</option>
+        <option value="4限">4限</option>
+      </select>
+    </label>
+  </div>
+
+  <button onclick="drawLottery()">抽選する</button>
+  <button onclick="resetLottery()">リセット</button>
+  <button onclick="clearLog()">ログを消す</button>
+
+  <div id="result"></div>
+  <div id="log"></div>
+
+  <script>
+    let historyLog = [];
+
+    function drawLottery() {
+      const namesText = document.getElementById('names').value.trim();
+      if (!namesText) {
+        alert('名前を入力してください');
+        return;
+      }
+
+      const names = namesText.split(/\n+/).map(n => n.trim()).filter(n => n);
+      const count = parseInt(document.getElementById('count').value);
+      const dateValue = document.getElementById('shiftDate').value;
+      const period = document.getElementById('period').value;
+
+      if (!dateValue) {
+        alert('日付を選択してください');
+        return;
+      }
+
+      if (count > names.length) {
+        alert('参加者より多い人数は選べません。');
+        return;
+      }
+
+      const dateObj = new Date(dateValue);
+      const month = dateObj.getMonth() + 1;
+      const day = dateObj.getDate();
+
+      const resultDiv = document.getElementById('result');
+      resultDiv.textContent = '抽選中...';
+
+      let i = 0;
+      const interval = setInterval(() => {
+        resultDiv.textContent = names[Math.floor(Math.random() * names.length)];
+        i++;
+        if (i > 20) {
+          clearInterval(interval);
+          // 重複なし固定
+          const shuffled = [...names].sort(() => Math.random() - 0.5);
+          const winners = shuffled.slice(0, count);
+
+          const title = `${month}月${day}日　${period}シフト`;
+          resultDiv.innerHTML = `<b>${title}</b><br>${winners.join('<br>')}`;
+          logResult(title, winners);
+        }
+      }, 100);
+    }
+
+    function resetLottery() {
+      document.getElementById('names').value = '';
+      document.getElementById('result').textContent = '';
+    }
+
+    function logResult(title, winners) {
+      const logDiv = document.getElementById('log');
+      const now = new Date().toLocaleString();
+      const entry = `${now}　${title}：${winners.join('、')}`;
+      historyLog.push(entry);
+      logDiv.innerHTML = '<b>抽選履歴：</b><br>' + historyLog.join('<br>');
+    }
+
+    function clearLog() {
+      historyLog = [];
+      document.getElementById('log').innerHTML = '';
+    }
+  </script>
+</body>
+</html>
